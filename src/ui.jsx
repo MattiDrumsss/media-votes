@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, ChevronRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { X, ChevronRight, TrendingUp, TrendingDown, Minus, Search, Settings as Cog, Info, BookOpen } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { avg, fmt, tone, toneLabel, trendOf, byDate, PERIODS } from './utils';
 import { SubjIcon } from './icons.jsx';
@@ -70,7 +70,7 @@ export function Ring({ value, t, size = 84, stroke = 8, children }) {
 
 export function SubjectGrid({ go }) {
   const { subjects, grades } = useStore();
-  if (!subjects.length) return <div className="card empty">Non hai ancora materie. Creale in Impostazioni.</div>;
+  if (!subjects.length) return <Empty icon={BookOpen} title="Nessuna materia" text="Crea le tue materie per iniziare a registrare i voti." label="Aggiungi una materia" onClick={() => go('settings', 'school')} />;
   return (
     <div className="grid">
       {subjects.map((s, i) => {
@@ -100,4 +100,34 @@ export function Confetti({ burst }) {
   const items = useMemo(() => Array.from({ length: 48 }, (_, i) => ({ '--x': `${(Math.random() * 2 - 1) * 46}vw`, '--y': `${-(25 + Math.random() * 55)}vh`, '--r': `${Math.random() * 900 - 450}deg`, '--d': `${Math.random() * 0.25}s`, '--c': cols[i % cols.length] })), [burst]);
   if (!burst) return null;
   return <div className="confetti">{items.map((st, i) => <i key={i} style={st} />)}</div>;
+}
+
+export const Empty = ({ icon: I, title, text, label, onClick }) => (
+  <div className="card empty2 rise"><span className="eico"><I size={30} /></span><b>{title}</b>{text && <p className="muted small">{text}</p>}{label && <button className="btn" onClick={onClick}>{label}</button>}</div>
+);
+
+export function Tools({ go, openSearch }) {
+  return (
+    <div className="tools">
+      <button className="hsearch" onClick={openSearch}><Search size={17} />Cerca un voto…</button>
+      <button className="icon-btn" title="Impostazioni" aria-label="Impostazioni" onClick={() => go('settings')}><Cog size={20} /></button>
+    </div>
+  );
+}
+
+export function Legend() {
+  const [o, setO] = useState(false);
+  return (
+    <>
+      <button className="legbtn" onClick={() => setO(!o)}><Info size={15} />Cosa significano i colori?</button>
+      {o && (
+        <div className="card legend2 rise">
+          <div><i style={{ background: 'var(--ok)' }} /><span><b>Verde</b>: media da 7 in su, ottimo</span></div>
+          <div><i style={{ background: 'var(--mid)' }} /><span><b>Giallo</b>: tra 6 e 7, sufficiente</span></div>
+          <div><i style={{ background: 'var(--bad)' }} /><span><b>Rosso</b>: sotto il 6, insufficiente</span></div>
+          <div><TrendingUp size={16} className="tr up" /><span>La freccia dice se gli ultimi voti salgono o scendono</span></div>
+        </div>
+      )}
+    </>
+  );
 }

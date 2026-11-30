@@ -4,13 +4,13 @@ import { acc } from './theme';
 
 export const tip = { contentStyle: { background: '#17142a', border: '1px solid #3b2d6b', borderRadius: 12, color: '#fff' }, cursor: { stroke: '#a855f7', fill: 'rgba(168,85,247,.1)' } };
 const axis = { stroke: '#8b86a3', fontSize: 12 };
-export const Chart = ({ children }) => <div className="chart"><ResponsiveContainer width="100%" height={260}>{children}</ResponsiveContainer></div>;
+export const Chart = ({ children, h = 260 }) => <div className="chart"><ResponsiveContainer width="100%" height={h}>{children}</ResponsiveContainer></div>;
 
-export function Trend({ data, name }) {
+export function Trend({ data, name, h }) {
   if (data.length < 2) return <div className="empty">Servono almeno 2 voti per vedere l'andamento.</div>;
   const c = acc();
   return (
-    <Chart>
+    <Chart h={h}>
       <ComposedChart data={data} margin={{ left: -20, right: 8, top: 8 }}>
         <defs><linearGradient id="trendg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity={0.45} /><stop offset="100%" stopColor={c} stopOpacity={0} /></linearGradient></defs>
         <CartesianGrid stroke="#8b86a32e" vertical={false} />

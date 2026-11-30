@@ -477,3 +477,29 @@ html.vt .page,html.vt .rise,html.vt .skel{animation:none!important}
 .ctile.on{border-color:var(--tx);color:var(--tx);transform:translateY(-3px)}
 .seg.three button,.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .srow .editbox{width:100%}
+
+/* ===== v8: piu' semplice e intuitiva ===== */
+.tools{display:flex;gap:10px;margin-bottom:18px;align-items:center}
+.hsearch{flex:1;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mu);text-align:left;transition:.2s}
+.hsearch:hover{border-color:var(--p);color:var(--tx)}
+.dtools{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}.dtools .chips{margin-bottom:0}
+.presets{grid-template-columns:repeat(2,auto);max-width:none;margin:0}.presets button{padding:9px 16px;font-size:.88rem}
+.icon-btn.wide{width:auto;padding:0 14px;gap:8px}.icon-btn.wide span{display:none;font-size:.9rem;font-weight:600}
+@media(min-width:861px){.icon-btn.wide span{display:inline}}
+.legbtn{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 14px;color:var(--mu);font-size:.85rem;padding:6px 0}.legbtn:hover{color:var(--tx)}
+.legend2{display:flex;flex-direction:column;gap:10px;padding:16px;margin-bottom:16px;font-size:.9rem}
+.legend2>div{display:flex;align-items:center;gap:12px}.legend2 i{width:14px;height:14px;border-radius:5px;flex:none}
+.empty2{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:30px 20px}
+.empty2 b{font-family:'Sora',sans-serif;font-size:1.1rem}.empty2 p{margin:0;max-width:300px}.empty2 .btn{margin-top:8px}
+.eico{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;color:var(--p);background:rgba(var(--pr),.16);box-shadow:0 0 34px rgba(var(--pr),.35);animation:float 3s ease-in-out infinite}
+.vchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0 16px;padding-bottom:2px}.vchips::-webkit-scrollbar{display:none}
+.vchips button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.big-chart{padding:18px}
+.subsel{margin-bottom:12px;max-width:100%}
+.chartnote{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:14px 16px;border-radius:16px;background:rgba(var(--pr),.12);font-size:.92rem;line-height:1.45;animation:rise .5s .6s both}
+.chartnote svg{flex:none;color:var(--mid);margin-top:2px}
+.toast button{margin-left:16px;color:#c4b5fd;font-weight:700}
+.qk-last{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-bottom:12px;border-radius:16px;border:1px dashed rgba(var(--pr),.7);background:rgba(var(--pr),.12);text-align:left;font-weight:600;animation:rise .4s both}
+.qk-last em{margin-left:auto;font-style:normal;font-weight:500;color:var(--mu);font-size:.8rem;text-transform:capitalize}
+.tabs.none .glass-ind{opacity:0}
+@media(max-width:860px){.tabs button{font-size:.7rem}}

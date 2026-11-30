@@ -16,7 +16,7 @@ const short = (d) => new Date(d + 'T00:00').toLocaleDateString('it-IT', { weekda
 const fv = (v) => String(v).replace('.', ',');
 
 export default function QuickAdd({ subjectId, onClose }) {
-  const { subjects, saveGrade } = useStore();
+  const { subjects, saveGrade, allGrades } = useStore();
   const [step, setStep] = useState(subjectId ? 1 : 0); const [sid, setSid] = useState(subjectId || '');
   const [num, setNum] = useState(null); const [mod, setMod] = useState(0);
   const [date, setDate] = useState(today()); const [dmode, setDmode] = useState('oggi');
@@ -24,6 +24,9 @@ export default function QuickAdd({ subjectId, onClose }) {
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [done, setDone] = useState(null);
   useEffect(() => { document.body.classList.add('lock'); return () => document.body.classList.remove('lock'); }, []);
   const cur = subjects.find((s) => s.id === sid);
+  const cutoff = ago(60); const cnt = (id) => allGrades.filter((g) => g.subjectId === id && g.date >= cutoff).length;
+  const ordered = [...subjects].sort((a, b) => cnt(b.id) - cnt(a.id));
+  const lastG = [...allGrades].sort((a, b) => a.date.localeCompare(b.date)).pop(); const lastS = lastG && subjects.find((s) => s.id === lastG.subjectId);
   const value = num == null ? null : Math.min(10, Math.max(1, num + mod));
   const dlabel = dmode === 'oggi' ? 'Oggi' : dmode === 'ieri' ? 'Ieri' : short(date);
   const go = (s) => { setStep(s); setErr(''); };
@@ -58,7 +61,8 @@ export default function QuickAdd({ subjectId, onClose }) {
           <div key={step} className="qk-slide">
             {step === 0 && (<>
               <p className="qk-q">Che materia?</p>
-              {subjects.length ? <div className="qk-subjects">{subjects.map((s, i) => <button key={s.id} className={`qk-tile ${sid === s.id ? 'sel' : ''}`} style={{ '--c': s.color, '--i': i }} onClick={() => { setSid(s.id); go(1); }}><SubjIcon s={s} size={24} /><span>{s.name}</span></button>)}</div> : <p className="muted">Crea prima una materia in Impostazioni.</p>}
+              {lastS && !subjectId && <button className="qk-last" onClick={() => { setSid(lastS.id); setT(lastG.type); go(1); }}><History size={18} /><span>Come l'ultima volta</span><em>{lastS.name} · {lastG.type}</em></button>}
+              {subjects.length ? <div className="qk-subjects">{ordered.map((s, i) => <button key={s.id} className={`qk-tile ${sid === s.id ? 'sel' : ''}`} style={{ '--c': s.color, '--i': i }} onClick={() => { setSid(s.id); go(1); }}><SubjIcon s={s} size={24} /><span>{s.name}</span></button>)}</div> : <p className="muted">Crea prima una materia in Impostazioni.</p>}
             </>)}
             {step === 1 && (<>
               <button className="qk-picked" onClick={() => go(0)}><SubjIcon s={cur || { icon: 'book' }} size={22} /><span>{cur?.name}</span><em>Cambia</em></button>
