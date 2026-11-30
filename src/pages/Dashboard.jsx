@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Settings, Flame, Search, SlidersHorizontal, ArrowUp, ArrowDown, Eye, EyeOff, RotateCcw, Check } from 'lucide-react';
+import { Mic, CalendarDays, Trophy, AlertTriangle, TrendingUp, TrendingDown, Clock, Sparkles, Plus, Settings, Flame, Search, SlidersHorizontal, ArrowUp, ArrowDown, Eye, EyeOff, RotateCcw, Check } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, YAxis } from 'recharts';
 import { useStore } from '../store.jsx';
 import { avg, fmt, tone, daysUntil, byDate, fdate } from '../utils';
@@ -8,9 +8,11 @@ import { Bar, SubjectGrid, PeriodBar, CountUp } from '../ui.jsx';
 import { EventRow } from './Calendar.jsx';
 import { SubjIcon } from '../icons.jsx';
 import { acc } from '../theme';
+import { insights } from '../insights';
+const IC = { Mic, CalendarDays, Trophy, AlertTriangle, TrendingUp, TrendingDown, Clock };
 
-const DEF = [['stats', true], ['pending', true], ['last', true], ['next', true], ['subjects', true], ['streak', false], ['trend', false]];
-const TITLES = { stats: 'Media e numeri', pending: 'Da registrare', last: 'Ultimo voto', next: 'Prossime verifiche', subjects: 'Le mie materie', streak: 'Serie di voti', trend: 'Andamento della media' };
+const DEF = [['stats', true], ['insights', true], ['wrapped', true], ['pending', true], ['last', true], ['next', true], ['subjects', true], ['streak', false], ['trend', false]];
+const TITLES = { stats: 'Media e numeri', insights: 'Per te', wrapped: 'Il tuo Wrapped', pending: 'Da registrare', last: 'Ultimo voto', next: 'Prossime verifiche', subjects: 'Le mie materie', streak: 'Serie di voti', trend: 'Andamento della media' };
 const defLayout = () => DEF.map(([id, on]) => ({ id, on }));
 const load = () => {
   try {
@@ -20,7 +22,7 @@ const load = () => {
   return defLayout();
 };
 
-export default function Dashboard({ go, openQuick, openAdd, openSearch, ask }) {
+export default function Dashboard({ go, openQuick, openAdd, openSearch, openWrapped, ask }) {
   const { subjects, grades, allGrades, events, deleteEvent } = useStore();
   const [layout, setLayout] = useState(load); const [edit, setEdit] = useState(false); const [moved, setMoved] = useState(null);
   const save = (l) => { setLayout(l); try { localStorage.setItem('mv-dash', JSON.stringify(l)); } catch { /* ok */ } };
@@ -32,7 +34,7 @@ export default function Dashboard({ go, openQuick, openAdd, openSearch, ask }) {
   const pending = [...events].filter((e) => { const n = daysUntil(e.date); return n < 0 && n >= -14; }).sort(byDate).reverse().slice(0, 3);
   const last = [...allGrades].sort(byDate).pop(); const lastS = last && subjects.find((s) => s.id === last.subjectId);
   let sum = 0; const series = [...grades].sort(byDate).map((g, i) => { sum += g.value; return { v: +(sum / (i + 1)).toFixed(2) }; });
-  const c = acc();
+  const c = acc(); const ins = insights(allGrades, subjects, events);
 
   const R = {
     stats: () => (
@@ -41,6 +43,8 @@ export default function Dashboard({ go, openQuick, openAdd, openSearch, ask }) {
         <div className="card rise" style={{ '--i': 1 }}><span className="label">Voti totali</span><b className="mid"><CountUp value={grades.length} dec={0} /></b></div>
         <div className="card rise" style={{ '--i': 2 }}><span className="label">Materie attive</span><b className="mid"><CountUp value={subjects.length} dec={0} /></b></div>
       </section>),
+    insights: () => ins.length ? <div><h2>Per te</h2><div className="insrow">{ins.map((x, i) => { const I = IC[x.icon] || Sparkles; return <div key={x.title} className={`card ins rise ${x.tone}`} style={{ '--i': i }}><span className="insic"><I size={20} /></span><b>{x.title}</b><p className="muted small">{x.text}</p></div>; })}</div></div> : null,
+    wrapped: () => <button className="card wrapcard rise" disabled={allGrades.length < 3} onClick={openWrapped}><Sparkles size={26} /><div className="grow"><b>Il tuo Wrapped</b><span>{allGrades.length < 3 ? 'Servono almeno 3 voti' : 'La storia dei tuoi voti, da guardare e condividere'}</span></div></button>,
     pending: () => pending.length ? (
       <div><h2>Hai preso il voto?</h2><div className="list">{pending.map((e) => <EventRow key={e.id} e={e} onRegister={() => openAdd(e.subjectId, e.id)} onDelete={() => ask({ title: 'Elimina prova', text: 'Vuoi eliminare questa prova dal calendario?', onOk: () => deleteEvent(e.id) })} />)}</div></div>) : null,
     last: () => lastS ? (
