@@ -11,9 +11,9 @@ import { Switch, Row, Group } from '../Switch.jsx';
 
 const TABS = [['look', 'Aspetto', Palette], ['school', 'Scuola', GraduationCap], ['notif', 'Notifiche', Bell], ['data', 'Dati', Database]];
 
-export default function Settings({ ask, openWrapped }) {
+export default function Settings({ ask, openWrapped, id }) {
   const { subjects, allGrades, events, addSubject, updateSubject, deleteSubject, importData, session, signOut, mode, setMode } = useStore();
-  const [tab, setTab] = useState('look'); const [, force] = useState(0); const [msg, setMsg] = useState(''); const file = useRef();
+  const [tab, setTab] = useState(id === 'school' ? 'school' : 'look'); const [, force] = useState(0); const [msg, setMsg] = useState(''); const file = useRef();
   const [name, setName] = useState(''); const [err, setErr] = useState(''); const [edit, setEdit] = useState(null); const [ed, setEd] = useState({}); const [eerr, setEerr] = useState('');
   const flag = (k) => getPref(k, 'on') === 'on';
   const setFlag = (k, v) => { setPref(k, v ? 'on' : 'off'); force((n) => n + 1); };

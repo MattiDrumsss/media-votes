@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ArrowLeft, MoreVertical, Pencil, Trash2, Plus } from 'lucide-react';
 import { useStore } from '../store.jsx';
 import { avg, fmt, tone, toneLabel, fdate, byDate, trendOf } from '../utils';
-import { PeriodBar, TrendIcon, CountUp, Ring, Bar } from '../ui.jsx';
+import { PeriodBar, TrendIcon, CountUp, Ring, Bar, Empty } from '../ui.jsx';
+import { toast } from '../toast';
 import { SubjIcon } from '../icons.jsx';
 import { Trend, gradeSeries } from '../charts.jsx';
 import { useFilter, FilterBar } from '../Filters.jsx';
 
 export default function SubjectDetail({ id, go, openQuick, openEdit, ask }) {
-  const { subjects, grades, deleteGrade } = useStore();
+  const { subjects, grades, deleteGrade, saveGrade } = useStore();
   const [menu, setMenu] = useState(null);
   const f = useFilter();
   const s = subjects.find((x) => x.id === id);
@@ -44,7 +45,7 @@ export default function SubjectDetail({ id, go, openQuick, openEdit, ask }) {
       <div className="card rise" style={{ '--i': 1 }}><Trend data={gradeSeries(gs)} name={s.name} /></div>
       <h2>Tutti i voti</h2>
       {gs.length > 2 && <FilterBar f={f} />}
-      {!list.length ? <div className="card empty">{all.length ? 'Nessun voto con questi filtri.' : 'Nessun voto in questa materia.'}</div> : groups.map((gr) => (
+      {!list.length ? (all.length ? <div className="card empty">Nessun voto con questi filtri.</div> : <Empty icon={Plus} title="Ancora nessun voto" text="Aggiungi il primo voto di questa materia." label="Aggiungi un voto" onClick={() => openQuick(id)} />) : groups.map((gr) => (
         <div key={gr.k}>
           <p className="mgroup">{new Date(gr.k + '-01T00:00').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</p>
           <div className="list">
@@ -61,7 +62,7 @@ export default function SubjectDetail({ id, go, openQuick, openEdit, ask }) {
                   {menu === g.id && (
                     <div className="menu">
                       <button onClick={() => openEdit(g)}><Pencil size={15} />Modifica voto</button>
-                      <button className="red" onClick={() => ask({ title: 'Elimina voto', text: `Eliminare il voto ${fmt(g.value)} del ${fdate(g.date)}? Le medie verranno ricalcolate.`, onOk: () => deleteGrade(g.id) })}><Trash2 size={15} />Elimina voto</button>
+                      <button className="red" onClick={() => { setMenu(null); deleteGrade(g.id); toast(`Voto ${fmt(g.value)} eliminato`, 'Annulla', () => saveGrade({ subjectId: g.subjectId, value: g.value, date: g.date, type: g.type, note: g.note })); }}><Trash2 size={15} />Elimina voto</button>
                     </div>
                   )}
                 </div>
