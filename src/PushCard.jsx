@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, Send } from 'lucide-react';
+import { Bell, CalendarClock, Sun, CheckCircle2, Clock, Send } from 'lucide-react';
 import { supabase } from './supabase';
 import { useStore } from './store.jsx';
 import { VAPID, pushSupported, getSub, enablePush, disablePush, sendTest } from './push';
+import { Switch, Row, Group } from './Switch.jsx';
 
 const DEF = { notify_before: true, notify_same: true, notify_after: true, notify_time: '07:00' };
 
@@ -31,26 +32,28 @@ export default function PushCard() {
     setMsg(error ? error.message : 'Preferenze salvate.');
   };
   return (
-    <div className="card"><h3>Notifiche verifiche</h3>
-      <p className="muted">Ti avvisiamo delle verifiche in calendario, quando e all'ora che scegli tu.</p>
-      {!pushSupported() ? <p className="muted small">Su iPhone le notifiche funzionano solo dopo aver aggiunto l'app alla schermata Home (iOS 16.4 o successivo): apri l'app dalla Home e torna qui.</p>
-        : !VAPID ? <p className="err">Chiave notifiche mancante: aggiungi VAPID_PUBLIC_KEY su Vercel.</p>
-        : <>
-          <div className="row wrap">
-            <button className="btn" onClick={toggle} disabled={busy}>{on ? <><BellOff size={18} />Disattiva</> : <><Bell size={18} />Attiva notifiche</>}</button>
-            {on && <button className="btn ghost" onClick={test} disabled={busy}><Send size={18} />Prova</button>}
-          </div>
-          {on && (
-            <div className="prefs">
-              <span className="label">Quando avvisarmi</span>
-              <label className="chk"><input type="checkbox" checked={p.notify_before} onChange={(e) => save({ ...p, notify_before: e.target.checked })} />Il giorno prima</label>
-              <label className="chk"><input type="checkbox" checked={p.notify_same} onChange={(e) => save({ ...p, notify_same: e.target.checked })} />Il giorno stesso</label>
-              <label className="chk"><input type="checkbox" checked={p.notify_after} onChange={(e) => save({ ...p, notify_after: e.target.checked })} />Il giorno dopo, per registrare il voto</label>
-              <label className="timef">A che ora<input type="time" value={p.notify_time} onChange={(e) => save({ ...p, notify_time: e.target.value })} /></label>
-            </div>
-          )}
-        </>}
-      {msg && <p className="muted">{msg}</p>}
-    </div>
+    <>
+      <Group title="Questo dispositivo">
+        <Row icon={Bell} title="Notifiche sulle verifiche" desc={ok ? (on ? 'Attive su questo dispositivo.' : 'Spente: attivale per ricevere gli avvisi.') : 'Non disponibili qui.'}>
+          {ok && <Switch on={on} disabled={busy} onChange={() => toggle()} label="Notifiche" />}
+        </Row>
+        {!pushSupported() && <Row col><p className="muted small">Su iPhone le notifiche funzionano solo dopo aver aggiunto l'app alla schermata Home (iOS 16.4 o successivo): apri l'app dalla Home e torna qui.</p></Row>}
+        {pushSupported() && !VAPID && <Row col><p className="err">Chiave notifiche mancante: aggiungi VAPID_PUBLIC_KEY su Vercel.</p></Row>}
+      </Group>
+      {ok && on && (
+        <>
+          <Group title="Quando avvisarmi">
+            <Row icon={CalendarClock} title="Il giorno prima" desc="Un promemoria la sera o la mattina prima."><Switch on={p.notify_before} onChange={(v) => save({ ...p, notify_before: v })} label="Giorno prima" /></Row>
+            <Row icon={Sun} title="Il giorno stesso" desc="Il mattino della verifica."><Switch on={p.notify_same} onChange={(v) => save({ ...p, notify_same: v })} label="Giorno stesso" /></Row>
+            <Row icon={CheckCircle2} title="Il giorno dopo" desc="Per ricordarti di registrare il voto."><Switch on={p.notify_after} onChange={(v) => save({ ...p, notify_after: v })} label="Giorno dopo" /></Row>
+            <Row icon={Clock} title="A che ora" desc="Orario italiano."><input className="stime" type="time" value={p.notify_time} onChange={(e) => save({ ...p, notify_time: e.target.value })} /></Row>
+          </Group>
+          <Group title="Controllo">
+            <Row icon={Send} title="Notifica di prova" desc="Controlla che tutto funzioni."><button className="btn ghost sm" onClick={() => test()} disabled={busy}>Invia</button></Row>
+          </Group>
+        </>
+      )}
+      {msg && <p className="muted smsg">{msg}</p>}
+    </>
   );
 }

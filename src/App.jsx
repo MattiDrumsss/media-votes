@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { LayoutDashboard, BookOpen, BarChart3, Settings as Cog, Plus, CalendarDays, LayoutGrid } from 'lucide-react';
 import Dashboard from './pages/Dashboard.jsx';
 import Subjects from './pages/Subjects.jsx';
@@ -13,6 +14,9 @@ import { Confirm, Splash, Confetti } from './ui.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import QuickEvent from './QuickEvent.jsx';
 import SearchModal from './SearchModal.jsx';
+import Wrapped from './Wrapped.jsx';
+import { avg } from './utils';
+import { getPref } from './theme';
 import Seasons from './Seasons.jsx';
 import { useStore } from './store.jsx';
 import { configured } from './supabase';
@@ -21,7 +25,7 @@ const NAV = [['dashboard', 'Dashboard', LayoutDashboard, 'Home'], ['subjects', '
 const PAGES = { dashboard: Dashboard, subjects: Subjects, detail: SubjectDetail, calendar: Calendar, heatmap: Heatmap, stats: Stats, settings: Settings };
 
 function Shell() {
-  const { error, loading } = useStore();
+  const { error, loading, allGrades } = useStore();
   const [route, setRoute] = useState({ page: 'dashboard', id: null });
   const [form, setForm] = useState(null);
   const [conf, setConf] = useState(null);
@@ -29,6 +33,14 @@ function Shell() {
   const [quick, setQuick] = useState(null);
   const [qev, setQev] = useState(false);
   const [search, setSearch] = useState(false);
+  const [wrapped, setWrapped] = useState(false);
+  const [pt, setPt] = useState(0);
+  useEffect(() => { const f = () => setPt((n) => n + 1); window.addEventListener('mv-pref', f); return () => window.removeEventListener('mv-pref', f); }, []);
+  useEffect(() => {
+    const a = avg(allGrades), r = document.documentElement.style;
+    const col = getPref('mv-mood', 'on') !== 'on' || a == null ? null : a >= 7.5 ? '#10b981' : a >= 6.5 ? null : a >= 6 ? '#f59e0b' : '#ef4444';
+    if (col) r.setProperty('--mc', col); else r.removeProperty('--mc');
+  }, [allGrades, pt]);
   const [toast, setToast] = useState('');
   const action = useRef(new URLSearchParams(location.search).get('action'));
   useEffect(() => {
@@ -38,8 +50,14 @@ function Shell() {
     window.addEventListener('mv-toast', f); return () => window.removeEventListener('mv-toast', f);
   }, []);
   useEffect(() => { const f = () => { setBurst(Date.now()); setTimeout(() => setBurst(0), 2400); }; window.addEventListener('mv-confetti', f); return () => window.removeEventListener('mv-confetti', f); }, []);
-  const go = (page, id = null) => { setRoute({ page, id }); window.scrollTo(0, 0); };
-  const ui = { go, openAdd: (subjectId, eventId) => setForm({ subjectId, eventId }), openEdit: (grade) => setForm({ grade }), openQuick: (subjectId) => setQuick({ subjectId }), openEvent: () => setQev(true), openSearch: () => setSearch(true), ask: setConf };
+  const go = (page, id = null) => {
+    const change = () => { setRoute({ page, id }); window.scrollTo(0, 0); };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('vt');
+      document.startViewTransition(() => flushSync(change)).finished.finally(() => document.documentElement.classList.remove('vt'));
+    } else change();
+  };
+  const ui = { go, openAdd: (subjectId, eventId) => setForm({ subjectId, eventId }), openEdit: (grade) => setForm({ grade }), openQuick: (subjectId) => setQuick({ subjectId }), openEvent: () => setQev(true), openSearch: () => setSearch(true), openWrapped: () => setWrapped(true), ask: setConf };
   const active = route.page === 'detail' ? 'subjects' : route.page;
   const idx = Math.max(0, NAV.findIndex((n) => n[0] === active));
   const Page = PAGES[route.page];
@@ -61,6 +79,7 @@ function Shell() {
       <button className="fab" onClick={() => (route.page === 'calendar' ? ui.openEvent() : ui.openQuick())} aria-label="Aggiungi"><Plus size={26} /></button>
       <Confetti burst={burst} />
       {toast && <div className="toast">{toast}</div>}
+      {wrapped && <Wrapped onClose={() => setWrapped(false)} />}
       {search && <SearchModal onClose={() => setSearch(false)} onPick={(id) => { setSearch(false); go('detail', id); }} />}
       {qev && <QuickEvent onClose={() => setQev(false)} />}
       {quick && <QuickAdd subjectId={quick.subjectId} onClose={() => setQuick(null)} onFull={(p) => { setQuick(null); setForm(p); }} />}

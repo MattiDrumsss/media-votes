@@ -77,7 +77,7 @@ export function SubjectGrid({ go }) {
         const gs = grades.filter((g) => g.subjectId === s.id);
         const a = avg(gs); const t = tone(a); const last = [...gs].sort(byDate).pop();
         return (
-          <button key={s.id} className={`card subj rise ${t}`} style={{ '--i': i, '--c': s.color }} onClick={() => go('detail', s.id)}>
+          <button key={s.id} className={`card subj rise ${t}`} style={{ '--i': i, '--c': s.color }} onClick={(e) => { e.currentTarget.style.viewTransitionName = 'subj-card'; go('detail', s.id); }}>
             <div className="head"><SubjIcon s={s} /><span className="subjname">{s.name}</span><ChevronRight size={18} className="muted" /></div>
             <div className="body">
               <Ring value={a} t={t}><CountUp value={a} /></Ring>
