@@ -503,3 +503,18 @@ html.vt .page,html.vt .rise,html.vt .skel{animation:none!important}
 .qk-last em{margin-left:auto;font-style:normal;font-weight:500;color:var(--mu);font-size:.8rem;text-transform:capitalize}
 .tabs.none .glass-ind{opacity:0}
 @media(max-width:860px){.tabs button{font-size:.7rem}}
+
+/* ===== v9: compiti e offline ===== */
+.agseg{max-width:420px;margin:0 0 20px}
+.task{display:flex;align-items:center;gap:14px;padding:14px 16px;transition:opacity .3s,border-color .3s}
+.tick{width:32px;height:32px;border-radius:50%;border:2px solid var(--mu);display:grid;place-items:center;flex:none;transition:.28s cubic-bezier(.34,1.56,.5,1)}
+.tick svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .1s}
+.tick:hover{border-color:var(--ok)}
+.tick.on{background:var(--ok);border-color:var(--ok);box-shadow:0 0 18px rgba(52,211,153,.65);transform:scale(1.08)}.tick.on svg{stroke-dashoffset:0}
+.ttitle{font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
+.task.done{opacity:.6}.task.done .ttitle{text-decoration:line-through;color:var(--mu)}
+.task.late{border-color:rgba(248,113,113,.5)}.task.late .small{color:var(--bad)}
+.tsub{display:inline-flex;align-items:center;gap:5px}
+.syncfix{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;font-size:.8rem;font-weight:600;color:#fff;background:rgba(var(--p2r),.85);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:toastIn .4s cubic-bezier(.2,.9,.3,1.3);white-space:nowrap}
+.syncfix.off{background:rgba(217,119,6,.92)}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}

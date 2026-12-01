@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, ChevronRight, TrendingUp, TrendingDown, Minus, Search, Settings as Cog, Info, BookOpen } from 'lucide-react';
+import { X, ChevronRight, TrendingUp, TrendingDown, Minus, Search, Settings as Cog, Info, BookOpen, WifiOff, RefreshCw } from 'lucide-react';
 import { useStore } from './store.jsx';
 import { avg, fmt, tone, toneLabel, trendOf, byDate, PERIODS } from './utils';
 import { SubjIcon } from './icons.jsx';
@@ -130,4 +130,11 @@ export function Legend() {
       )}
     </>
   );
+}
+
+export function SyncBadge() {
+  const { online, pending } = useStore();
+  if (!online) return <div className="syncfix off"><WifiOff size={14} />Offline{pending ? ` – ${pending} da inviare` : ''}</div>;
+  if (pending) return <div className="syncfix"><RefreshCw size={14} className="spin" />Sincronizzo…</div>;
+  return null;
 }

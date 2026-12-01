@@ -9,7 +9,8 @@ import Stats from './pages/Stats.jsx';
 import Settings from './pages/Settings.jsx';
 import GradeForm from './GradeForm.jsx';
 import Auth from './Auth.jsx';
-import { Confirm, Splash, Confetti, Tools } from './ui.jsx';
+import { Confirm, Splash, Confetti, Tools, SyncBadge } from './ui.jsx';
+import QuickTask from './QuickTask.jsx';
 import QuickAdd from './QuickAdd.jsx';
 import QuickEvent from './QuickEvent.jsx';
 import SearchModal from './SearchModal.jsx';
@@ -20,7 +21,7 @@ import Seasons from './Seasons.jsx';
 import { useStore } from './store.jsx';
 import { configured } from './supabase';
 
-const NAV = [['dashboard', 'Dashboard', LayoutDashboard, 'Home', true], ['subjects', 'Materie', BookOpen, 'Materie', true], ['calendar', 'Verifiche', CalendarDays, 'Verifiche', true], ['stats', 'Statistiche', BarChart3, 'Statistiche', true], ['settings', 'Impostazioni', Cog, 'Impostazioni', false]];
+const NAV = [['dashboard', 'Dashboard', LayoutDashboard, 'Home', true], ['subjects', 'Materie', BookOpen, 'Materie', true], ['calendar', 'Agenda', CalendarDays, 'Agenda', true], ['stats', 'Statistiche', BarChart3, 'Statistiche', true], ['settings', 'Impostazioni', Cog, 'Impostazioni', false]];
 const TABS = NAV.filter((n) => n[4]);
 const PAGES = { dashboard: Dashboard, subjects: Subjects, detail: SubjectDetail, calendar: Calendar, stats: Stats, settings: Settings };
 
@@ -32,6 +33,8 @@ function Shell() {
   const [burst, setBurst] = useState(0);
   const [quick, setQuick] = useState(null);
   const [qev, setQev] = useState(false);
+  const [qtask, setQtask] = useState(false);
+  const [agTab, setAgTab] = useState('verifiche');
   const [search, setSearch] = useState(false);
   const [wrapped, setWrapped] = useState(false);
   const [pt, setPt] = useState(0);
@@ -57,7 +60,7 @@ function Shell() {
       document.startViewTransition(() => flushSync(change)).finished.finally(() => document.documentElement.classList.remove('vt'));
     } else change();
   };
-  const ui = { go, openAdd: (subjectId, eventId) => setForm({ subjectId, eventId }), openEdit: (grade) => setForm({ grade }), openQuick: (subjectId) => setQuick({ subjectId }), openEvent: () => setQev(true), openSearch: () => setSearch(true), openWrapped: () => setWrapped(true), ask: setConf };
+  const ui = { go, openAdd: (subjectId, eventId) => setForm({ subjectId, eventId }), openEdit: (grade) => setForm({ grade }), openQuick: (subjectId) => setQuick({ subjectId }), openEvent: () => setQev(true), openTask: () => setQtask(true), tab: agTab, setTab: setAgTab, openSearch: () => setSearch(true), openWrapped: () => setWrapped(true), ask: setConf };
   const active = route.page === 'detail' ? 'subjects' : route.page;
   const idx = TABS.findIndex((n) => n[0] === active);
   const Page = PAGES[route.page];
@@ -77,11 +80,13 @@ function Shell() {
         <span className="glass-ind" />
         {TABS.map(([k, l, I, s]) => <button key={k} className={active === k ? 'on' : ''} onClick={() => go(k)} aria-label={l}><I size={20} /><span>{s}</span></button>)}
       </nav>
-      <button className="fab" onClick={() => (route.page === 'calendar' ? ui.openEvent() : ui.openQuick())} aria-label="Aggiungi"><Plus size={26} /></button>
+      <button className="fab" onClick={() => (route.page === 'calendar' ? (agTab === 'compiti' ? ui.openTask() : ui.openEvent()) : ui.openQuick())} aria-label="Aggiungi"><Plus size={26} /></button>
+      <SyncBadge />
       <Confetti burst={burst} />
       {toast && <div className="toast">{toast.text}{toast.label && <button onClick={() => { toast.fn(); setToast(null); }}>{toast.label}</button>}</div>}
       {wrapped && <Wrapped onClose={() => setWrapped(false)} />}
       {search && <SearchModal onClose={() => setSearch(false)} onPick={(id) => { setSearch(false); go('detail', id); }} />}
+      {qtask && <QuickTask onClose={() => setQtask(false)} />}
       {qev && <QuickEvent onClose={() => setQev(false)} />}
       {quick && <QuickAdd subjectId={quick.subjectId} onClose={() => setQuick(null)} onFull={(p) => { setQuick(null); setForm(p); }} />}
       {form && <GradeForm {...form} onClose={() => setForm(null)} />}
