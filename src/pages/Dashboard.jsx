@@ -6,15 +6,16 @@ import { avg, fmt, tone, daysUntil, byDate, fdate } from '../utils';
 import { achievements } from '../achievements';
 import { Bar, SubjectGrid, PeriodBar, CountUp, Legend, Empty } from '../ui.jsx';
 import { EventRow } from './Calendar.jsx';
+import { TaskRow } from './Tasks.jsx';
 import { SubjIcon } from '../icons.jsx';
 import { acc } from '../theme';
 import { insights } from '../insights';
 import { toast } from '../toast';
 const IC = { Mic, CalendarDays, Trophy, AlertTriangle, TrendingUp, TrendingDown, Clock };
 
-const DEF = [['stats', true], ['insights', true], ['wrapped', true], ['pending', true], ['last', true], ['next', true], ['subjects', true], ['streak', false], ['trend', false]];
-const ESS = ['stats', 'pending', 'next', 'subjects'];
-const TITLES = { stats: 'Media e numeri', insights: 'Per te', wrapped: 'Il tuo Wrapped', pending: 'Da registrare', last: 'Ultimo voto', next: 'Prossime verifiche', subjects: 'Le mie materie', streak: 'Serie di voti', trend: 'Andamento della media' };
+const DEF = [['stats', true], ['insights', true], ['wrapped', true], ['pending', true], ['tasks', true], ['last', true], ['next', true], ['subjects', true], ['streak', false], ['trend', false]];
+const ESS = ['stats', 'pending', 'tasks', 'next', 'subjects'];
+const TITLES = { stats: 'Media e numeri', insights: 'Per te', wrapped: 'Il tuo Wrapped', pending: 'Da registrare', tasks: 'Compiti in scadenza', last: 'Ultimo voto', next: 'Prossime verifiche', subjects: 'Le mie materie', streak: 'Serie di voti', trend: 'Andamento della media' };
 const defLayout = () => DEF.map(([id, on]) => ({ id, on }));
 const load = () => {
   try {
@@ -25,7 +26,7 @@ const load = () => {
 };
 
 export default function Dashboard({ go, openQuick, openAdd, openWrapped }) {
-  const { subjects, grades, allGrades, events, deleteEvent, addEvent } = useStore();
+  const { subjects, grades, allGrades, events, tasks, deleteEvent, addEvent } = useStore();
   const [layout, setLayout] = useState(load); const [edit, setEdit] = useState(false); const [moved, setMoved] = useState(null);
   const save = (l) => { setLayout(l); try { localStorage.setItem('mv-dash', JSON.stringify(l)); } catch { /* ok */ } };
   const move = (i, d) => { const l = [...layout]; const j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; save(l); setMoved(l[j].id); setTimeout(() => setMoved(null), 650); };
@@ -52,6 +53,7 @@ export default function Dashboard({ go, openQuick, openAdd, openWrapped }) {
     wrapped: () => <button className="card wrapcard rise" disabled={allGrades.length < 3} onClick={openWrapped}><Sparkles size={26} /><div className="grow"><b>Il tuo Wrapped</b><span>{allGrades.length < 3 ? 'Servono almeno 3 voti' : 'La storia dei tuoi voti, da guardare e condividere'}</span></div></button>,
     pending: () => pending.length ? (
       <div><h2>Hai preso il voto?</h2><div className="list">{pending.map((e) => <EventRow key={e.id} e={e} onRegister={() => openAdd(e.subjectId, e.id)} onDelete={() => delEvent(e)} />)}</div></div>) : null,
+    tasks: () => { const due = tasks.filter((t) => !t.done && t.due && daysUntil(t.due) <= 1).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4); return due.length ? <div><h2>Compiti in scadenza</h2><div className="list">{due.map((t) => <TaskRow key={t.id} t={t} compact />)}</div></div> : null; },
     last: () => lastS ? (
       <button className={`card item grade lastcard rise ${tone(last.value)}`} onClick={() => go('detail', lastS.id)}>
         <SubjIcon s={lastS} /><div className="grow"><span className="label">Ultimo voto</span><div className="gline"><b>{lastS.name}</b><span className="pill">{last.type}</span></div><p className="muted small">{fdate(last.date)}</p></div><div className="gval">{fmt(last.value)}</div>
